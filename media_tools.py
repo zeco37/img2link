@@ -94,7 +94,11 @@ class Names:
         self.used, self.counts = set(), {}
 
     def take(self, name, ext):
-        base = friendly_name(name)
+        # A product label can itself be an exported file name.
+        stem = str(name).strip()
+        while PurePosixPath(stem).suffix.lower()[1:] in IMAGE_TYPES:
+            stem = stem.rsplit('.', 1)[0]
+        base = friendly_name(stem)
         key = (base + ext).casefold()
         n = self.counts.get(key, 0)
         while True:
